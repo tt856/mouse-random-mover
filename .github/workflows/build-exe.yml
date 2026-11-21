@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -26,9 +29,23 @@ jobs:
       - name: 打包单文件 exe
         run: python -m PyInstaller --onefile --noconsole --name MouseRandomMover mouse_random_mover.py
 
-      - name: 上传 exe 产物
+      - name: 上传 artifact（备份一份）
         uses: actions/upload-artifact@v4
         with:
           name: MouseRandomMover
           path: dist/MouseRandomMover.exe
           if-no-files-found: error
+
+      - name: 发布 Release（可直接下载 exe）
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: 鼠标随机移动 - 最新版
+          body: |
+            直接下载下方的 `MouseRandomMover.exe`，双击运行即可，无需安装 Python。
+
+            鼠标会弹窗提示后开始随机移动 30 秒，按 S 键（或 Esc）立即停止。
+          files: dist/MouseRandomMover.exe
+          draft: false
+          prerelease: false
+          fail_on_unmatched_files: true
