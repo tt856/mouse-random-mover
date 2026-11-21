@@ -1,0 +1,3 @@
+# 运行本程序不需要任何第三方库，只用 Python 标准库（tkinter / ctypes）。
+# 下面这条只在本地打包 exe 时需要（GitHub Actions 会自动安装）：
+pyinstaller>=6.0
