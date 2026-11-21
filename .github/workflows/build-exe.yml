@@ -36,16 +36,49 @@ jobs:
           path: dist/MouseRandomMover.exe
           if-no-files-found: error
 
-      - name: 发布 Release（可直接下载 exe）
+      # ---------- Release 1：直接打包好，下载就能跑 ----------
+      - name: 发布 Release - 直接版
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: 鼠标随机移动 - 最新版
+          name: 直接版（下载即用）
           body: |
-            直接下载下方的 `MouseRandomMover.exe`，双击运行即可，无需安装 Python。
+            **不用装 Python，不用自己打包，下载就能双击运行。**
 
-            鼠标会弹窗提示后开始随机移动 30 秒，按 S 键（或 Esc）立即停止。
+            下载下方的 `MouseRandomMover.exe`：
+            - 双击运行，弹出窗口提示后鼠标开始随机乱窜 30 秒
+            - 任何时候按 **S 键**（或 Esc）立即停止并退出
+            - 到时间也会自动结束
+
+            想改时长、倒计时、速度，请下载另一个“源码版”自己改参数。
           files: dist/MouseRandomMover.exe
+          draft: false
+          prerelease: false
+          fail_on_unmatched_files: true
+
+      # ---------- Release 2：只有源码，自己打包 ----------
+      - name: 打包源码 zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          Compress-Archive -Path mouse_random_mover.py, build_exe.bat, README.md, requirements.txt -DestinationPath release/mouse-random-mover-source.zip -Force
+
+      - name: 发布 Release - 源码版
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: source
+          name: 源码版（自己打包 exe）
+          body: |
+            **只有源码，没有 exe。适合想自己改参数、自己打包的人。**
+
+            下载 `mouse-random-mover-source.zip` 解压后：
+            1. 想直接跑：`python mouse_random_mover.py`
+            2. 想打 exe：双击 `build_exe.bat`，产物在 `dist\MouseRandomMover.exe`
+            3. 想换图标：打包时加 `--icon=app.ico`（详见 README）
+
+            可调参数在 `mouse_random_mover.py` 顶部：
+            `MOVE_SECONDS`（时长，默认30秒）、`DELAY_SECONDS`（倒计时，默认3秒）、`STEP_INTERVAL_MS`（跳跃间隔，默认120毫秒）
+          files: release/mouse-random-mover-source.zip
           draft: false
           prerelease: false
           fail_on_unmatched_files: true
