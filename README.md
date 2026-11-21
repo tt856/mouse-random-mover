@@ -10,9 +10,9 @@
 - 另外提供 **Esc** 作为紧急退出键
 - 到时间自动结束，窗口自动关闭
 
-## 运行
+## 直接运行（源码方式）
 
-Windows + Python 3（自带 tkinter，无需 pip 安装任何依赖）：
+Windows + Python 3（自带 tkinter，不需要装任何第三方库）：
 
 ```bash
 python mouse_random_mover.py
@@ -20,9 +20,34 @@ python mouse_random_mover.py
 
 > 程序使用 Windows API（`SetCursorPos` / `GetAsyncKeyState`），只在 Windows 上可用。
 
+## 打包成 exe
+
+### 方式一：本地双击脚本（推荐）
+
+双击仓库里的 `build_exe.bat`，会自动安装 PyInstaller 并打包，
+产物在 `dist\MouseRandomMover.exe`，单文件、双击即用、不需要装 Python。
+
+手动等效命令：
+
+```bash
+pip install pyinstaller
+pyinstaller --onefile --noconsole --name MouseRandomMover mouse_random_mover.py
+```
+
+### 方式二：GitHub Actions 云端打包（不用本地环境）
+
+仓库内置 `.github/workflows/build-exe.yml`，推送到 `main` 后自动在 Windows 机器上打包：
+
+1. 打开仓库的 **Actions** 标签页
+2. 等 `Build EXE` 跑绿
+3. 在该次运行页底部下载 **Artifacts → MouseRandomMover**
+4. 解压得到 `MouseRandomMover.exe`
+
+也可以手动触发：Actions → Build EXE → Run workflow。
+
 ## 可调参数
 
-打开文件顶部的配置区即可修改：
+打开 `mouse_random_mover.py` 顶部的配置区即可修改：
 
 | 变量 | 含义 | 默认 |
 | --- | --- | --- |
@@ -30,6 +55,15 @@ python mouse_random_mover.py
 | `DELAY_SECONDS` | 窗口出现后倒计时几秒开始 | 3 |
 | `STEP_INTERVAL_MS` | 每次跳动的间隔（毫秒），越小越快 | 120 |
 
+## 技术实现
+
+| 能力 | 实现 |
+| --- | --- |
+| 窗口界面 | `tkinter`（Python 标准库） |
+| 移动鼠标 | `ctypes` 调用 `user32.SetCursorPos` |
+| 全局按键检测 | `ctypes` 调用 `user32.GetAsyncKeyState`（窗口失焦也有效） |
+| 主循环 | `tkinter.after` 定时回调，不阻塞界面 |
+
 ## 免责提示
 
-娱乐用途，请只在自己或已同意的设备上运行。鼠标被抢时按 **S** 或 **Esc** 随时退出。
+娱乐用途，请只在自己或已获得同意的设备上运行。鼠标被抢走时按 **S** 或 **Esc** 随时退出，程序 30 秒后也会自动结束。
